@@ -4,20 +4,43 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="apple-itunes-app" content="app-id=6831118690, app-argument=https://farhan-maqsood.github.io/c/">
+  <meta property="og:title" content="You've been tagged in a Pushtag chain 🔗">
+  <meta property="og:description" content="Do your push-ups and keep the chain alive. Don't be the one who breaks it.">
+  <meta property="og:image" content="https://farhan-maqsood.github.io/og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Pushtag">
+  <meta name="twitter:card" content="summary_large_image">
   <script>
     (function () {
       var base = "https://farhan-maqsood.github.io/c/";
       var parts = window.location.pathname.split("/").filter(Boolean);
       var chainID = "";
       if (parts.length === 2 && parts[0] === "c" && parts[1]) {
+        // 1.0 links: /c/chain-…
         try { chainID = decodeURIComponent(parts[1]); } catch (e) { chainID = ""; }
+      } else {
+        // 1.1 links: /c/?id=chain-…
+        chainID = new URLSearchParams(window.location.search).get("id") || "";
       }
-      var url = chainID ? base + chainID : base;
+      if (chainID.indexOf("chain-") !== 0) chainID = "";
+      // This form opens in every app version; 1.0 cannot read ?id=.
+      var url = chainID ? base + encodeURIComponent(chainID) : base;
       var meta = document.querySelector('meta[name="apple-itunes-app"]');
       if (meta) meta.setAttribute("content", "app-id=6831118690, app-argument=" + url);
       function setOpen() {
         var open = document.getElementById("open-app");
         if (open) open.setAttribute("href", url);
+        // Installing from the App Store loses the link, so copy it first.
+        var store = document.getElementById("get-app");
+        if (store && chainID) {
+          store.addEventListener("click", function () {
+            try { navigator.clipboard.writeText(url); } catch (e) {}
+          });
+          var note = document.getElementById("copy-note");
+          if (note) note.hidden = false;
+        }
       }
       if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", setOpen);
       else setOpen();
@@ -76,9 +99,10 @@
   <main>
     <div class="mark" aria-hidden="true">🔗</div>
     <h1>Someone tagged you in a Pushtag chain</h1>
-    <p>Do your push-ups, then tag the next person.</p>
+    <p>Do your push-ups, keep the chain alive, then tag the next person. The clock is already ticking.</p>
     <a class="open" id="open-app" href="https://farhan-maqsood.github.io/c/">Open in Pushtag</a>
-    <a class="store" href="https://apps.apple.com/app/id6831118690">Get Pushtag on the App Store</a>
+    <a class="store" id="get-app" href="https://apps.apple.com/app/id6831118690">Get Pushtag on the App Store</a>
+    <p class="hint" id="copy-note" hidden>After installing, tap your friend's link again to open the chain. We'll copy it for you too.</p>
     <p class="hint">Have Pushtag? Tap the link from Messages or Notes, or long-press and choose Open in Pushtag.</p>
   </main>
 </body>
